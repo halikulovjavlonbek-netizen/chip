@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="uz-Cyrl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14171c">
+<title>Хедшот усилитель</title>
+<style>
+  :root { --bg:#14171c; --panel:#1e232b; --line:#343c48; --text:#f1f3f5; --muted:#a9b2bf; --accent:#ffb224; --hit:#ff5a4f; --ok:#4ccb8a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 "Segoe UI",Roboto,Arial,sans-serif; }
+  main, header { max-width:460px; margin:0 auto; padding:0 16px; }
+  header { padding-top:calc(18px + env(safe-area-inset-top)); }
+  main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  h1 { margin:0 0 8px; font-size:27px; line-height:1.15; }
+  h2 { margin:0 0 6px; font-size:23px; }
+  p { margin:0 0 14px; color:var(--muted); }
+  nav { position:fixed; z-index:5; bottom:0; left:50%; transform:translateX(-50%); display:flex; width:100%; max-width:460px; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:var(--panel); border-top:1px solid var(--line); }
+  nav button { flex:1; min-width:0; min-height:56px; padding:6px 2px; font-size:13px; font-weight:600; color:var(--muted); background:none; }
+  nav button svg { display:block; width:24px; height:24px; margin:0 auto 3px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  nav button[aria-current] { color:var(--accent); }
+  section[hidden] { display:none; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+  .row label { flex:1 1 100%; font-size:15px; color:var(--muted); }
+  select { display:block; width:100%; margin-top:5px; min-height:48px; padding:10px 12px; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; }
+  button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; padding:12px 22px; font:inherit; font-weight:700; color:#1b1400; background:var(--accent); border:0; border-radius:8px; cursor:pointer; }
+  button:hover { filter:brightness(1.1); }
+  :focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  .sens { display:grid; grid-template-columns:86px 1fr 46px; gap:12px; align-items:center; margin:14px 0; }
+  .bar { height:10px; background:var(--bg); border-radius:5px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  .sens b, .stats b { font-variant-numeric:tabular-nums; }
+  .sens b { text-align:right; font-size:21px; }
+  .play { display:flex; gap:10px; margin-bottom:14px; }
+  .play select { flex:1; min-width:0; margin:0; background:var(--panel); }
+  .play a { flex:1.3; display:flex; align-items:center; justify-content:center; min-height:48px; font-weight:700; text-decoration:none; color:#1b1400; background:var(--accent); border-radius:8px; }
+  #copy { width:100%; min-height:50px; margin-top:8px; color:var(--text); background:var(--bg); border:1px solid var(--line); }
+  #start { width:100%; min-height:54px; font-size:18px; }
+  .check { display:flex; gap:12px; padding:13px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .check input { width:24px; height:24px; flex:none; margin-top:1px; accent-color:var(--ok); }
+  .check input:checked + span { color:var(--muted); text-decoration:line-through; }
+  canvas { display:block; width:100%; aspect-ratio:1/1; background:#262d37; border-radius:8px; cursor:crosshair; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:14px 0; font-size:12px; text-align:center; color:var(--muted); }
+  .stats b { display:block; font-size:20px; color:var(--text); }
+  ol { margin:0; padding-left:22px; }
+  li { margin-bottom:8px; }
+  #result { color:var(--text); min-height:25px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Хедшот усилитель</h1>
+  <p>Чит эмас: ўйин файлларига тегмайди.</p>
+  <div class="play">
+    <select id="ver" aria-label="Ўйин тури"><option value="ff">Free Fire</option><option value="max">Free Fire MAX</option></select>
+    <a id="play" href="https://play.google.com/store/apps/details?id=com.dts.freefireth">Ўйинга кириш</a>
+  </div>
+</header>
+<main>
+  <section id="sens">
+    <h2>Сезгирлик ҳисоблагич</h2>
+    <p>Булар бошланғич қийматлар. Прицел бошдан ошиб кетса 5 га камайтиринг, етмаса 5 га оширинг.</p>
+    <div class="row">
+      <label>Телефон хотираси (RAM)
+        <select id="ram"><option value="8">2-3 GB</option><option value="4" selected>4-6 GB</option><option value="0">8 GB ва ундан кўп</option></select></label>
+      <label>Ўйин услуби
+        <select id="style"><option value="5">Яқин жанг</option><option value="0" selected>Аралаш</option><option value="-10">Узоқ масофа</option></select></label>
+      <label>Ўйиндаги энг катта қиймат
+        <select id="max"><option value="100">100</option><option value="200" selected>200</option></select></label>
+    </div>
+    <div id="sensOut" aria-live="polite"></div>
+    <button id="copy">Рақамларни нусхалаш</button>
+  </section>
+
+  <section id="boost">
+    <h2>Телефонни тезлаштириш</h2>
+    <p>Ўйиндан олдин бажаринг. Белгилар сақланиб қолади.</p>
+    <div id="checks"></div>
+  </section>
+
+  <section id="aim">
+    <h2>Аим машқи</h2>
+    <p>30 сония. Бошга тегса +100, танага +20, хато отсангиз −10.</p>
+    <div class="row">
+      <label>Даража
+        <select id="level"><option value="1">Осон</option><option value="1.8" selected>Ўртача</option><option value="2.8">Қийин</option></select></label>
+    </div>
+    <canvas id="game"  aria-label="Аим машқи майдони"></canvas>
+    <div class="stats">
+      <div><b id="time">30</b>сония</div><div><b id="score">0</b>очко</div><div><b id="heads">0%</b>хедшот</div>
+      <div><b id="acc">0%</b>аниқлик</div><div><b id="best">0</b>рекорд</div>
+    </div>
+    <p id="result" aria-live="polite"></p>
+    <button id="start">Бошлаш</button>
+  </section>
+
+  <section id="drag">
+    <h2>Drag headshot қандай қилинади</h2>
+    <ol>
+      <li>Прицелни душманнинг кўкраги баландлигида ушланг.</li>
+      <li>Ўқ отиш тугмасини босинг ва бармоқни қўйиб юбормай тез тепага суринг.</li>
+      <li>Прицел бошга етганда тўхтанг. Ошиб кетса, сезгирликни камайтиринг.</li>
+      <li>Ўқ отиш тугмаси ҳажмини 45-55% қилинг, тепасида бўш жой қолдиринг.</li>
+      <li>Training Ground'да ҳар куни 15-20 дақиқа машқ қилинг.</li>
+    </ol>
+  </section>
+</main>
+<nav>
+  <button data-tab="sens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Сезгирлик</button>
+  <button data-tab="boost"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Телефон</button>
+  <button data-tab="aim"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Аим</button>
+  <button data-tab="drag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M6 11l6-6 6 6"/></svg>Drag</button>
+</nav>
+<script>
+const $ = id => document.getElementById(id);
+// Баъзи браузерлар локал файлда хотирани ёпиб қўяди
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+
+// Сезгирлик
+const scopes = [["General", 90], ["Red Dot", 85], ["2x Scope", 75], ["4x Scope", 68], ["Sniper", 50], ["Free Look", 70]];
+function showSens() {
+  const add = +$("ram").value + +$("style").value, max = +$("max").value;
+  $("sensOut").innerHTML = scopes.map(([name, base]) => {
+    const pct = Math.min(100, base + add);
+    return `<div class="sens"><span>${name}</span><div class="bar"><i style="width:${pct}%"></i></div><b>${Math.round(pct * max / 100)}</b></div>`;
+  }).join("");
+}
+["ram", "style", "max"].forEach(id => {
+  const saved = store.get(id);
+  if (saved !== null) $(id).value = saved;
+  $(id).onchange = () => { store.set(id, $(id).value); showSens(); };
+});
+showSens();
+
+$("copy").onclick = async () => {
+  const text = [...document.querySelectorAll(".sens")].map(s => s.querySelector("span").textContent + ": " + s.querySelector("b").textContent).join("\n");
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = text; document.body.append(t); t.select();
+    ok = document.execCommand("copy"); t.remove();
+  }
+  $("copy").textContent = ok ? "Нусхаланди" : "Нусхаланмади, скриншот қилинг";
+  setTimeout(() => $("copy").textContent = "Рақамларни нусхалаш", 1800);
+};
+
+// Ўйинга кириш: расмий дўкон саҳифаси, ўйин ўрнатилган бўлса у ерда "Очиш" тугмаси чиқади
+const games = {
+  ff: { android: "com.dts.freefireth", ios: "1300146617" },
+  max: { android: "com.dts.freefiremax", ios: "1480516829" }
+};
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+function setGame() {
+  const g = games[$("ver").value];
+  $("play").href = isIOS ? "https://apps.apple.com/app/id" + g.ios : "https://play.google.com/store/apps/details?id=" + g.android;
+}
+if (store.get("ver") in games) $("ver").value = store.get("ver");
+$("ver").onchange = () => { store.set("ver", $("ver").value); setGame(); };
+setGame();
+
+// Телефон рўйхати
+const tips = [
+  "Орқа фондаги ҳамма иловаларни ёпинг.",
+  "Ўйинда графикани Smooth қилинг, High FPS бўлса ёқинг.",
+  "Телефоннинг ўйин режимини (Game Mode) ёқинг.",
+  "Энергия тежаш режимини ўчиринг.",
+  "Хотирада камида 2-3 GB бўш жой қолдиринг.",
+  "Ўйнаётганда зарядламанг: телефон қизиса FPS тушади.",
+  "Wi-Fi роутерга яқин ўтиринг, юклашларни тўхтатинг.",
+  "Ўйиндан олдин телефонни ўчириб ёқинг."
+];
+$("checks").innerHTML = tips.map((t, i) =>
+  `<label class="check"><input type="checkbox" data-i="${i}" ${store.get("tip" + i) === "1" ? "checked" : ""}><span>${t}</span></label>`).join("");
+$("checks").onchange = e => store.set("tip" + e.target.dataset.i, e.target.checked ? "1" : "0");
+
+// Аим машқи
+const cv = $("game"), ctx = cv.getContext("2d"), HEAD = 17, SIZE = 400;
+let target, marks = [], playing = false, endAt = 0, last = 0, speed = 1;
+let score = 0, shots = 0, hits = 0, heads = 0, reaction = 0;
+let best = +store.get("best") || 0;
+$("best").textContent = best;
+
+function spawn() {
+  target = { x: 40 + Math.random() * 320, y: 40 + Math.random() * 250, dir: Math.random() < .5 ? -1 : 1, born: performance.now() };
+}
+function stats() {
+  $("score").textContent = score;
+  $("heads").textContent = (hits ? Math.round(heads / hits * 100) : 0) + "%";
+  $("acc").textContent = (shots ? Math.round(hits / shots * 100) : 0) + "%";
+}
+function draw() {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  if (target) {
+    ctx.fillStyle = "#7d8da3";
+    ctx.fillRect(target.x - 22, target.y + HEAD + 3, 44, 78);
+    ctx.fillStyle = "#ff5a4f";
+    ctx.beginPath(); ctx.arc(target.x, target.y, HEAD, 0, 7); ctx.fill();
+  }
+  ctx.font = "bold 20px Segoe UI, Roboto, Arial"; ctx.textAlign = "center";
+  marks.forEach(m => { ctx.fillStyle = m.color; ctx.fillText(m.text, m.x, m.y); });
+  if (!playing) { ctx.fillStyle = "#f1f3f5"; ctx.fillText("«Бошлаш» тугмасини босинг", SIZE / 2, SIZE / 2); }
+}
+function loop(now) {
+  if (!playing) return;
+  const dt = Math.min(50, now - last) / 1000; last = now;
+  target.x += target.dir * speed * 60 * dt;
+  if (target.x < 30) target.dir = 1;
+  if (target.x > SIZE - 30) target.dir = -1;
+  marks.forEach(m => m.y -= 50 * dt);
+  marks = marks.filter(m => now - m.born < 600);
+  const left = Math.max(0, endAt - now);
+  $("time").textContent = Math.ceil(left / 1000);
+  if (!left) return finish();
+  draw(); requestAnimationFrame(loop);
+}
+function finish() {
+  playing = false; target = null; marks = [];
+  const record = score > best;
+  if (record) { best = score; store.set("best", best); $("best").textContent = best; }
+  $("result").textContent = `${record ? "Янги рекорд! " : ""}Натижа: ${score} очко, ${heads} та хедшот` +
+    (hits ? `, ўртача реакция ${Math.round(reaction / hits)} мс.` : ".");
+  $("start").textContent = "Яна бир марта"; $("start").disabled = false; $("level").disabled = false;
+  draw();
+}
+cv.onpointerdown = e => {
+  if (!playing) return;
+  const r = cv.getBoundingClientRect();
+  const x = (e.clientX - r.left) * SIZE / r.width, y = (e.clientY - r.top) * SIZE / r.height;
+  const now = performance.now();
+  const head = Math.hypot(x - target.x, y - target.y) <= HEAD + 2;
+  const body = Math.abs(x - target.x) <= 22 && y > target.y && y <= target.y + HEAD + 81;
+  const points = head ? 100 : body ? 20 : -10;
+  shots++; score = Math.max(0, score + points);
+  marks.push({ x, y, born: now, text: points > 0 ? "+" + points : "" + points, color: head ? "#ffb224" : body ? "#f1f3f5" : "#a9b2bf" });
+  if (head || body) { hits++; if (head) heads++; reaction += now - target.born; spawn(); }
+  stats();
+};
+$("start").onclick = () => {
+  score = shots = hits = heads = reaction = 0; marks = [];
+  speed = +$("level").value; $("result").textContent = "";
+  $("start").disabled = $("level").disabled = true;
+  stats(); spawn(); playing = true; last = performance.now(); endAt = last + 30000;
+  cv.scrollIntoView({ block: "center" });
+  requestAnimationFrame(loop);
+};
+
+// Экран зичлигига мослаш: телефонда расм хира бўлмайди
+function fit() {
+  const w = cv.clientWidth;
+  if (!w) return;
+  cv.width = cv.height = Math.round(w * (window.devicePixelRatio || 1));
+  ctx.setTransform(cv.width / SIZE, 0, 0, cv.height / SIZE, 0, 0);
+  draw();
+}
+addEventListener("resize", fit);
+
+// Пастки меню
+const tabs = document.querySelectorAll("nav button");
+function openTab(id) {
+  if (playing && id !== "aim") finish();
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== id);
+  tabs.forEach(b => b.dataset.tab === id ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  scrollTo(0, 0);
+  fit();
+}
+tabs.forEach(b => b.onclick = () => openTab(b.dataset.tab));
+openTab("sens");
+</script>
+</body>
+</html>
